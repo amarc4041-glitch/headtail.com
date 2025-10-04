@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prime Coin Toss</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+    body{
+      background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);
+      color:#fff;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+    }
+    h1{font-size:32px;margin-bottom:20px;color:#ffd700;text-shadow:0 0 10px rgba(255,215,0,0.6)}
+    .game-container{
+      display:flex;
+      gap:20px;
+      margin-top:20px;
+    }
+    button{
+      padding:15px 25px;
+      border:none;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:18px;
+      font-weight:bold;
+      color:#fff;
+      transition:all .3s;
+    }
+    .btn-head{background:#ff4d6d}
+    .btn-tail{background:#4dabff}
+    .btn-head:hover{background:#e63950}
+    .btn-tail:hover{background:#1e90ff}
+    .balance{margin-top:25px;font-size:20px;font-weight:bold;color:#00ffcc}
+    .hidden{display:none}
+    /* Overlay Modals */
+    .overlay{
+      position:fixed;
+      top:0;left:0;
+      width:100%;height:100%;
+      background:rgba(0,0,0,0.7);
+      display:none;
+      justify-content:center;
+      align-items:center;
+      z-index:1000;
+    }
+    .modal{
+      background:#222;
+      padding:20px;
+      border-radius:15px;
+      max-width:350px;
+      text-align:center;
+      box-shadow:0 0 20px rgba(0,0,0,0.5);
+      animation:pop .3s ease;
+    }
+    @keyframes pop{0%{transform:scale(0.7);opacity:0}100%{transform:scale(1);opacity:1}}
+    .modal h2,.modal h3{margin-bottom:10px;color:#ffd700}
+    .modal p{margin-bottom:15px;color:#ddd}
+    .modal button{
+      width:100%;
+      margin-top:10px;
+      border-radius:8px;
+    }
+    .withdraw-btn{background:#28a745}
+    .withdraw-btn:hover{background:#218838}
+    /* Channel List */
+    .channel-list{list-style:none;margin:10px 0;padding:0}
+    .channel-list li{margin:8px 0}
+    .channel-list a{
+      text-decoration:none;
+      color:#1e90ff;
+      font-weight:bold;
+    }
+    /* Input box */
+    input[type=text]{
+      width:100%;
+      padding:10px;
+      border-radius:8px;
+      border:none;
+      outline:none;
+      margin-top:12px;
+      font-size:16px;
+      background:#333;
+      color:#fff;
+    }
+    /* Success */
+    .success{color:#00ff7f;font-weight:bold;font-size:18px}
+  </style>
+</head>
+<body>
+
+  <h1>Prime Coin Toss 🎲</h1>
+
+  <div class="game-container">
+    <button class="btn-head" onclick="play('Head')">Head</button>
+    <button class="btn-tail" onclick="play('Tail')">Tail</button>
+  </div>
+
+  <div class="balance">💰 Balance: <span id="balance">0</span> Coins</div>
+
+  <!-- Win Modal -->
+  <div id="winModal" class="overlay">
+    <div class="modal">
+      <h2>🎉 You Won!</h2>
+      <p>Congratulations, you guessed correctly.</p>
+      <button class="withdraw-btn" onclick="startWithdraw()">💵 Withdraw</button>
+      <button onclick="closeWin()">❌ Close</button>
+    </div>
+  </div>
+
+  <!-- Channels Modal -->
+  <div id="channelsModal" class="overlay">
+    <div class="modal">
+      <h3>📢 Join All Channels</h3>
+      <ul class="channel-list">
+        <li><a href="https://t.me/example1" target="_blank">👉 Join Channel 1</a></li>
+        <li><a href="https://t.me/example2" target="_blank">👉 Join Channel 2</a></li>
+        <li><a href="https://t.me/example3" target="_blank">👉 Join Channel 3</a></li>
+        <li><a href="https://t.me/example4" target="_blank">👉 Join Channel 4</a></li>
+        <li><a href="https://t.me/example5" target="_blank">👉 Join Channel 5</a></li>
+      </ul>
+      <button class="withdraw-btn" onclick="continueToUPI()">✅ I Joined All</button>
+    </div>
+  </div>
+
+  <!-- UPI Modal -->
+  <div id="upiModal" class="overlay">
+    <div class="modal">
+      <h3>Enter your UPI ID</h3>
+      <input type="text" id="upiInput" placeholder="example@upi">
+      <button class="withdraw-btn" onclick="confirmWithdraw()">Submit Withdraw</button>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div id="successModal" class="overlay">
+    <div class="modal">
+      <h2 class="success">✅ Withdrawal Successful</h2>
+      <p>Please wait 2-4 hours for processing.</p>
+      <button onclick="closeSuccess()">OK</button>
+    </div>
+  </div>
+
+  <script>
+    let balance = 0;
+
+    function play(choice){
+      let result = Math.random()<0.5 ? 'Head':'Tail';
+      if(choice===result){
+        balance += 10;
+        document.getElementById('balance').innerText = balance;
+        openWin();
+      } else {
+        alert('You Lost! Try Again.');
+      }
+    }
+
+    function openWin(){document.getElementById('winModal').style.display='flex'}
+    function closeWin(){document.getElementById('winModal').style.display='none'}
+
+    function startWithdraw(){
+      closeWin();
+      document.getElementById('channelsModal').style.display='flex';
+    }
+
+    function continueToUPI(){
+      document.getElementById('channelsModal').style.display='none';
+      document.getElementById('upiModal').style.display='flex';
+    }
+
+    function confirmWithdraw(){
+      let upi=document.getElementById('upiInput').value.trim();
+      if(upi.length<5){alert("Please enter valid UPI ID");return;}
+      document.getElementById('upiModal').style.display='none';
+      document.getElementById('successModal').style.display='flex';
+    }
+
+    function closeSuccess(){document.getElementById('successModal').style.display='none'}
+  </script>
+
+</body>
+  </html>
